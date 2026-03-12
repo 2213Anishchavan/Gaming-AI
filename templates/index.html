@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Medical Diagnosis System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/medication-reminder.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/patient-profile.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/symptom-tracker.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/drug-interaction.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/appointment-scheduler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/real-time-monitoring.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ai-health-assistant.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/emergency-response.js') }}"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .symptom-tag {
+            transition: all 0.3s ease;
+        }
+        .symptom-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .prediction-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .emergency-alert {
+            animation: emergencyPulse 1s infinite;
+            background: linear-gradient(45deg, #ff4444, #cc0000);
+        }
+        @keyframes emergencyPulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0); }
+        }
+        .solution-tab {
+            transition: all 0.3s ease;
+        }
+        .solution-tab:hover {
+            transform: translateY(-2px);
+        }
+        .solution-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .solution-content.active {
+            max-height: 500px;
+            transition: max-height 0.5s ease-in;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                <i class="fas fa-stethoscope mr-3"></i>AI Medical Diagnosis System
+            </h1>
+            <p class="text-white text-lg opacity-90">Predict potential diseases based on your symptoms</p>
+        </header>
+
+        <div class="max-w-4xl mx-auto">
+            <div class="glass-effect rounded-2xl shadow-2xl p-8 mb-6">
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-red-500 mr-3"></i>
+                        <div>
+                            <p class="font-semibold text-red-800">Medical Disclaimer</p>
+                            <p class="text-red-700 text-sm">This system is for educational purposes only. Always consult a qualified healthcare professional for medical advice.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="diagnosisForm" class="space-y-6">
+                    <div>
+                        <label for="symptoms" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-notes-medical mr-2"></i>Enter Your Symptoms
+                        </label>
+                        <textarea 
+                            id="symptoms" 
+                            name="symptoms" 
+                            rows="4" 
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                            placeholder="Describe your symptoms here... (e.g., fever, headache, cough, fatigue)"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="text-sm text-gray-600">Quick add common symptoms:</span>
+                        <button type="button" class="symptom-tag bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-sm" onclick="addSymptom('fever')">
+                            <i class="fas fa-temperature-high mr-1"></i>Fever
+                        </button>
+                        <button type="button" class="symptom-tag bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-sm" onclick="addSymptom('headache')">
+                            <i class="fas fa-head-side-virus mr-1"></i>Headache
+                        </button>
+                        <button type="button" class="symptom-tag bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-sm" onclick="addSymptom('cough')">
+                            <i class="fas fa-lungs mr-1"></i>Cough
+                        </button>
+                        <button type="button" class="symptom-tag bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-sm" onclick="addSymptom('fatigue')">
+                            <i class="fas fa-tired mr-1"></i>Fatigue
+                        </button>
+                        <button type="button" class="symptom-tag bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-sm" onclick="addSymptom('nausea')">
+                            <i class="fas fa-stomach mr-1"></i>Nausea
+                        </button>
+                        <button type="button" class="symptom-tag bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-full text-sm" onclick="addSymptom('chest pain')">
+                            <i class="fas fa-heartbeat mr-1"></i>Chest Pain
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-thermometer-half mr-2"></i>Symptom Severity
+                            </label>
+                            <select id="severity" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="mild">Mild</option>
+                                <option value="moderate" selected>Moderate</option>
+                                <option value="severe">Severe</option>
+                                <option value="emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-clock mr-2"></i>Duration
+                            </label>
+                            <select id="duration" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="hours">A few hours</option>
+                                <option value="day">1 day</option>
+                                <option value="days" selected>2-3 days</option>
+                                <option value="week">1 week</option>
+                                <option value="weeks">2+ weeks</option>
+                                <option value="months">1+ months</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user mr-2"></i>Patient Age
+                            </label>
+                            <select id="ageGroup" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                <option value="child">Child (0-12)</option>
+                                <option value="teen">Teen (13-19)</option>
+                                <option value="adult" selected>Adult (20-64)</option>
+                                <option value="elderly">Elderly (65+)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all duration-300 transform hover:scale-105"
+                    >
+                        <i class="fas fa-search mr-2"></i>Analyze Symptoms
+                    </button>
+                </form>
+            </div>
+
+            <div id="loadingIndicator" class="hidden glass-effect rounded-2xl shadow-xl p-8 text-center">
+                <div class="pulse-animation">
+                    <i class="fas fa-spinner fa-spin text-4xl text-purple-600 mb-4"></i>
+                    <p class="text-gray-700 font-medium">Analyzing your symptoms...</p>
+                </div>
+            </div>
+
+            <div id="results" class="hidden">
+                <div class="glass-effect rounded-2xl shadow-2xl p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-clipboard-list mr-2"></i>Diagnosis Results & Solutions
+                    </h2>
+                    <div id="predictionsList" class="space-y-4">
+                        <!-- Predictions will be inserted here -->
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+                        <p class="text-blue-800">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <strong>Important:</strong> These predictions and solutions are for educational purposes. Always consult a healthcare provider for accurate diagnosis and treatment.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addSymptom(symptom) {
+            const textarea = document.getElementById('symptoms');
+            const currentSymptoms = textarea.value.trim();
+            
+            if (currentSymptoms) {
+                if (!currentSymptoms.includes(symptom)) {
+                    textarea.value = currentSymptoms + ', ' + symptom;
+                }
+            } else {
+                textarea.value = symptom;
+            }
+        }
+
+        document.getElementById('diagnosisForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const symptoms = document.getElementById('symptoms').value;
+            const severity = document.getElementById('severity').value;
+            const duration = document.getElementById('duration').value;
+            const ageGroup = document.getElementById('ageGroup').value;
+            
+            if (!symptoms.trim()) {
+                alert('Please enter your symptoms');
+                return;
+            }
+
+            // Check for emergency severity
+            if (severity === 'emergency') {
+                if (confirm('Emergency severity selected. Call emergency services (911)?')) {
+                    window.location.href = 'tel:911';
+                    return;
+                }
+            }
+
+            // Show loading indicator
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `symptoms=${encodeURIComponent(symptoms)}&severity=${severity}&duration=${duration}&ageGroup=${ageGroup}`
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                displayResults(data.predictions);
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while processing your request. Please try again.');
+            } finally {
+                document.getElementById('loadingIndicator').classList.add('hidden');
+            }
+        });
+
+        function displayResults(predictions) {
+            const resultsDiv = document.getElementById('results');
+            const predictionsList = document.getElementById('predictionsList');
+
+            if (predictions.length === 0) {
+                predictionsList.innerHTML = `
+                    <div class="text-center py-8">
+                        <i class="fas fa-search text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600">No specific conditions found based on your symptoms. Please consult a healthcare professional.</p>
+                    </div>
+                `;
+            } else {
+                predictionsList.innerHTML = predictions.map((pred, index) => {
+                    const isEmergency = pred.is_emergency || pred.disease === 'EMERGENCY';
+                    const emergencyClass = isEmergency ? 'emergency-alert' : '';
+                    const emergencyText = isEmergency ? 'text-white' : 'text-gray-800';
+                    
+                    if (pred.disease === 'EMERGENCY') {
+                        return `
+                            <div class="prediction-card ${emergencyClass} rounded-lg shadow-lg p-6 border-4 border-red-600">
+                                <div class="text-center">
+                                    <h3 class="text-2xl font-bold text-white mb-4">
+                                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                                        MEDICAL EMERGENCY DETECTED
+                                    </h3>
+                                    <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+                                        <p class="text-white font-semibold mb-2">IMMEDIATE ACTIONS:</p>
+                                        <ul class="text-white text-left">
+                                            ${pred.solutions.immediate_actions.map(action => 
+                                                `<li class="mb-2"><i class="fas fa-phone-alt mr-2"></i>${action}</li>`
+                                            ).join('')}
+                                        </ul>
+                                    </div>
+                                    <button onclick="callEmergency()" class="bg-white text-red-600 font-bold py-3 px-6 rounded-lg hover:bg-red-50 transition-all duration-300">
+                                        <i class="fas fa-ambulance mr-2"></i>Call Emergency Services
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    const confidenceColor = pred.probability > 70 ? 'green' : pred.probability > 40 ? 'yellow' : 'red';
+                    const confidenceIcon = pred.probability > 70 ? 'fa-check-circle' : pred.probability > 40 ? 'fa-exclamation-circle' : 'fa-question-circle';
+                    
+                    return `
+                        <div class="prediction-card bg-white rounded-lg shadow-md p-6 border-l-4 border-${confidenceColor}-500">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-lg font-semibold ${emergencyText} mb-2">
+                                        <i class="fas ${confidenceIcon} text-${confidenceColor}-500 mr-2"></i>
+                                        ${pred.disease}
+                                        ${isEmergency ? '<span class="ml-2 bg-red-500 text-white text-xs px-2 py-1 rounded">EMERGENCY</span>' : ''}
+                                    </h3>
+                                    <div class="flex items-center space-x-4 mb-4">
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-sm text-gray-600">Confidence</span>
+                                                <span class="text-sm font-medium text-gray-800">${pred.probability}%</span>
+                                            </div>
+                                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                                <div class="bg-${confidenceColor}-500 h-2 rounded-full transition-all duration-500" style="width: ${pred.probability}%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${pred.solutions ? `
+                                <div class="mt-4">
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        ${pred.solutions.home_care ? `
+                                            <button onclick="toggleSolution('homecare-${index}')" class="solution-tab bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-sm">
+                                                <i class="fas fa-home mr-1"></i>Home Care
+                                            </button>
+                                        ` : ''}
+                                        ${pred.solutions.medications ? `
+                                            <button onclick="toggleSolution('meds-${index}')" class="solution-tab bg-green-100 hover:bg-green-200 text-green-800 px-3 py-1 rounded-full text-sm">
+                                                <i class="fas fa-pills mr-1"></i>Medications
+                                            </button>
+                                        ` : ''}
+                                        ${pred.solutions.prevention ? `
+                                            <button onclick="toggleSolution('prevention-${index}')" class="solution-tab bg-purple-100 hover:bg-purple-200 text-purple-800 px-3 py-1 rounded-full text-sm">
+                                                <i class="fas fa-shield-alt mr-1"></i>Prevention
+                                            </button>
+                                        ` : ''}
+                                        ${pred.solutions.when_to_see_doctor ? `
+                                            <button onclick="toggleSolution('doctor-${index}')" class="solution-tab bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1 rounded-full text-sm">
+                                                <i class="fas fa-user-md mr-1"></i>When to See Doctor
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                    
+                                    ${pred.solutions.home_care ? `
+                                        <div id="homecare-${index}" class="solution-content">
+                                            <div class="bg-blue-50 rounded-lg p-4 mb-2">
+                                                <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-home mr-2"></i>Home Care</h4>
+                                                <ul class="text-sm text-gray-700 space-y-1">
+                                                    ${pred.solutions.home_care.map(item => `<li><i class="fas fa-check text-blue-500 mr-2"></i>${item}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                    
+                                    ${pred.solutions.medications ? `
+                                        <div id="meds-${index}" class="solution-content">
+                                            <div class="bg-green-50 rounded-lg p-4 mb-2">
+                                                <h4 class="font-semibold text-green-800 mb-2"><i class="fas fa-pills mr-2"></i>Medications</h4>
+                                                <ul class="text-sm text-gray-700 space-y-1">
+                                                    ${pred.solutions.medications.map(item => `<li><i class="fas fa-prescription text-green-500 mr-2"></i>${item}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                    
+                                    ${pred.solutions.prevention ? `
+                                        <div id="prevention-${index}" class="solution-content">
+                                            <div class="bg-purple-50 rounded-lg p-4 mb-2">
+                                                <h4 class="font-semibold text-purple-800 mb-2"><i class="fas fa-shield-alt mr-2"></i>Prevention</h4>
+                                                <ul class="text-sm text-gray-700 space-y-1">
+                                                    ${pred.solutions.prevention.map(item => `<li><i class="fas fa-check text-purple-500 mr-2"></i>${item}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                    
+                                    ${pred.solutions.when_to_see_doctor ? `
+                                        <div id="doctor-${index}" class="solution-content">
+                                            <div class="bg-red-50 rounded-lg p-4 mb-2">
+                                                <h4 class="font-semibold text-red-800 mb-2"><i class="fas fa-user-md mr-2"></i>When to See Doctor</h4>
+                                                <ul class="text-sm text-gray-700 space-y-1">
+                                                    ${pred.solutions.when_to_see_doctor.map(item => `<li><i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>${item}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleSolution(id) {
+            const element = document.getElementById(id);
+            element.classList.toggle('active');
+        }
+
+        function callEmergency() {
+            if (confirm('Call emergency services (911)?')) {
+                window.location.href = 'tel:911';
+            }
+        }
+    </script>
+</body>
+</html>
